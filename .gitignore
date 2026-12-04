@@ -1,0 +1,8 @@
+.lake/
+**/build/
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+.ruff_cache/

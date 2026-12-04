@@ -1,0 +1,710 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{url}
+\urlstyle{same}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title[A coefficient of 4.425 for interval products]{A coefficient of 4.425 for the Erd\H{o}s--Sur\'anyi interval product problem}
+\author{Charles Backman}
+\date{December 4, 2026}
+\subjclass[2020]{Primary 11A51}
+\keywords{Interval products, divisibility, prime powers, formal verification}
+\begin{document}
+\begin{abstract}
+Given $n$ distinct integers in $[2,M]$, how many distinct positions in a
+shifted interval of length $M$ suffice to supply their product as a divisor?
+We prove that $\lfloor177n/40\rfloor+\pi(9n)$ positions suffice.
+We compare weighted prime-power excesses on the two intervals, separating
+the contribution of a large reserved prime power from that of the remaining
+powers. A rational certificate bounds the combined charge on each target
+position. The covering theorem and the certificate have been checked in Lean.
+\end{abstract}
+\maketitle
+
+\section{Interval covers and a weighted inequality}
+Let \(A\subset\{2,\ldots,M\}\) have \(n\ge1\) elements and let \(I\) be an
+interval of \(M\) consecutive integers. Write \(\tau(A,I)\) for the
+smallest size of \(B\subset I\) with \(\prod_{a\in A}a\mid\prod_{x\in B}x\).
+The function \(g(n)\) is the supremum of \(\tau(A,I)\) over these instances.
+One may take \(M=\max A\), since every longer interval contains a subinterval
+of that length. The problem originates with Erd\H{o}s and Sur\'anyi
+\cite{ES}. Erd\H{o}s asked for an asymptotic upper coefficient of two
+\cite{Erdos,problem}. Chen obtained the linear bound $12n$ \cite{chen}. Tripodo proved \(g(n)\le6n+\pi(12n)\) using an
+inequality for shifted sums of positive parts \cite{Tripodo}, building on
+interval hinge duality and prime-power rounding \cite{Bergstrom}.
+Huang obtained the coefficient $4.45$ on December 3, 2026
+\cite{huang}. We adapt Huang's analytic argument and exposition under
+the Creative Commons Attribution 4.0 International license
+(\url{https://creativecommons.org/licenses/by/4.0/}).
+Here we change the threshold, refine the ordinary payment and tail bounds,
+and certify the resulting ordinary and anchor charges on a compressed mesh.
+Write $\pi(x)$ for the number of primes at most $x$.
+
+\begin{theorem}\label{th:cover}
+Every instance has a cover by at most
+\(\lfloor177n/40\rfloor+\pi(9n)\) distinct positions. In particular,
+\(g(n)\le(4.425+o(1))n\).
+\end{theorem}
+
+Take finitely supported weights \(a_{p,e}\ge0\), indexed by primes and
+positive exponents, with \(\sum_e a_{p,e}\le1\) for every \(p\). Put
+\[
+ b_p(x)=\sum_e a_{p,e}\ind_{\{p^e\mid x\}},\qquad
+ S(x)=\sum_p b_p(x),\qquad y_+=\max(y,0).
+\]
+\begin{theorem}\label{th:hinge}
+For \(c=177/40\), every such weight system and every \(I\) satisfy
+\begin{equation}\label{eq:hinge}
+ \sum_{k=1}^M(S(k)-c)_+\le\sum_{x\in I}(S(x)-1)_+ .
+\end{equation}
+If \(c_{\inf}\) is the infimum of universally valid thresholds, then
+\(2\le c_{\inf}\le177/40\).
+\end{theorem}
+The weighted sums are periodic modulo the least common multiple of the
+active powers, so we may translate a signed interval to positive integers
+when proving \eqref{eq:hinge}. Throughout put
+\[
+ Q=210,\qquad H=1011/1000,\qquad \eta=19/500,\qquad W=1+\eta .
+\]
+The argument assigns the excess at each \(k\) with \(S(k)>c\) to one
+particular set of exact prime powers. At each \(x\) we share the increments
+of \((S(x)-1)_+\) among these sets. The admissible total share depends on
+the weight of the prime supplying the increment.
+
+\section{Truncation and assignment}
+Discard increments with \(p^e>M/Q\). If such a power divides \(k\le M\),
+then \(k/p^e<210=2\cdot3\cdot5\cdot7\) has at most three distinct prime
+factors. Hence the discarded increment only occurs at sources with
+\(S(k)\le4\le c\). The target positive part can only decrease. Write
+\(H_0=\sum a_{p,e}/p^e\) for the remaining reciprocal mass.
+
+\begin{lemma}\label{lem:mass}
+If \(H_0\ge H\), inequality \eqref{eq:hinge} holds.
+\end{lemma}
+\begin{proof}
+Scale the remaining increments by \(H/H_0\) and denote the new weights
+at \(k\) by \(V_p\), of sum \(V\le S\). Counting multiples yields
+\(\sum_{k\le M}V(k)\ge M(1-1/Q)H\), since \(M/p^e\ge Q\).
+Put \(\delta=5-c=23/40\). With \(e_j\) the elementary symmetric polynomial,
+\[
+ (V-c)_+\le\delta e_5((V_p)_p)+(1-\delta)e_6((V_p)_p).
+\]
+At a Boolean vertex of weight \(j\) use
+\(\binom jr\ge(j-r+1)_+\), interpolate the two thresholds by convexity,
+and then interpolate in each coordinate using convexity on the left and
+multiaffinity on the right. Distinct prime bases give coprime moduli,
+hence \(\sum_{k\le M}e_r((V_p)_p)\le MH^r/r!\). Consequently
+\begin{align}
+ \frac1M\sum_{k\le M}\min(S(k),c)-1
+ &\ge(1-1/Q)H-\delta H^5/5!-(1-\delta)H^6/6!-1 \nonumber\\
+ &=\frac{11072781404334278249}{22400000000000000000000}>0 .
+ \label{eq:margin}
+\end{align}
+The number of multiples of a modulus in \(I\) is at least the number in
+\([1,M]\). Thus \(\sum_I S\ge\sum_{k\le M} S(k)\), and
+\(\sum_I(S-1)_+\ge\sum_{k\le M}S(k)-M\), which proves the lemma.
+\end{proof}
+
+Henceforth \(H_0<H\). At a source \(k\) with \(S(k)>c\), order the
+full prime powers \(q_p=p^{v_p(k)}\) of its prime divisors by their
+numerical values. Reserve the largest one, of weight \(v\) (possibly
+zero). Sort the remaining positive weights in decreasing order, resolving
+ties by increasing prime. Stop at the first prefix whose sum \(s\) exceeds
+\(W\). This exists since \(c>1+W\). Its size \(h\), first value \(w\)
+and last value \(\theta\) satisfy
+\begin{equation}\label{eq:prefix}
+ h\ge2,\quad W<s\le W+\theta,\quad
+ (h-1)\theta\le W,\quad w\le s-(h-1)\theta .
+\end{equation}
+Use the following bound \(t(\theta)\) for the reserved weight.
+\[
+\begin{array}{c|cccc}
+\theta &(0,3/25] &(3/25,9/50] &(9/50,71/200] &(71/200,1]\\ \hline
+t(\theta)&6/25&29/50&3/4&1
+\end{array}
+\]
+If \(v\le\max(t(\theta),w)\), assign the source to this ordinary prefix
+with its exact labels \(q_p\). Otherwise take the largest full power as
+an anchor, of weight \(\beta=v>w\). Reserve the second-largest full
+power. Add the remaining positive weights to the anchor in decreasing
+order until their total first exceeds \(W\). At least one companion is
+needed and the total available exceeds \(W\). Call the resulting labeled
+set \(C\). In either branch the entire source excess is assigned to
+one set. With the ordinary prefix, removing any member brings its
+weight to at most \(W\). With a fixed anchor, removing any companion
+has the same property.
+
+\section{Source moments and target capacities}
+For a labeled set \(C\) write \(P=\prod_{p\in C}q_p,\ T=M/P,\ \nu=\lfloor T\rfloor\)
+and \(\rho=\prod_{p\in C}(1-1/p)\). At a target \(x\), \(A_C\) means
+\(v_p(x)=v_p(q_p)\) for all its labels. Let \(J_i\) be the product of the
+\(i\) smallest primes outside \(C\), with \(J_0=1\). If an assigned
+source needs at least \(m_0\) distinct active outside bases, then
+\begin{equation}\label{eq:reserve}
+ \nu\ge J_{m_0},\qquad \nu\ge q_* J_{m_0-1}.
+\end{equation}
+Indeed the reserved outside power is at least \(q_*\), the largest
+ordinary label or largest anchor companion, and divides \(k/P\) alongside
+at least \(m_0-1\) other bases. Each necessary outside increment
+\(z=p^e\) also obeys \(z\le T/J_{m_0-1}\). The exterior reciprocal mass
+after any truncations is at most
+\(H_{\rm ext}=H-\sum_{p\in C}b_p(q_p)/q_p\), or any valid upper bound
+for this quantity. Capping a cumulative weight means reducing its
+successive nonnegative increments and cannot increase that mass.
+
+\paragraph{Ordinary source charge.}
+Enclose \(\theta\in[l,u]\) and \(s\in[s_0,s_1]\) in a cell. Within one
+layer take \(L=\max(t(\theta),\min(1,s_1-(h-1)l))\). Apart from the
+reserve, all outside weights are at most \(\theta\). Capping at the
+actual \(\theta\) loses at most \(L-\theta\), and enlarging this cap to
+\(u\) only increases the remaining sum. At a positive source the capped
+exterior sum must exceed \(c-L+\theta-s\ge c-L-W\). Using the actual cap
+first gives at least \(m_0=\lfloor(c-L-W)/u\rfloor+1\) active exterior
+bases. We may now discard increments larger than \(T/J_{m_0-1}\).
+Writing \(U\) for the resulting exterior sum capped at \(u\), the source
+charge is at most \(u(U(k/P)/u-a)_+\), where
+\begin{equation}\label{eq:ordinarya}
+ a=(c-L+l-s_1)/u,\qquad m=\lfloor a\rfloor+1 .
+\end{equation}
+In particular a charged source has at least \(m\) active outside bases.
+
+\begin{lemma}\label{lem:moment}
+Let \(M_C\) denote the assigned source excess and
+\(\sigma_C=M_C/(\nu\rho)\) for a nonempty assignment. With a cap \(u\),
+threshold \(a\), and \(2\le r\le m=\lfloor a\rfloor+1\), write
+\(v_r=\lfloor ra/(r-1)\rfloor\). Then
+\begin{equation}\label{eq:moment}
+ \sigma_C\le u(v_r-a)(H_{\rm ext}/u)^r
+          \frac{(v_r-r)!}{v_r!}\,D_{\rm sieve}.
+\end{equation}
+One can take
+\(D_{\rm sieve}=\min(1/\rho,\,1+2^{h-1}/(\rho J_{m-r}))\), where
+\(h=|C|\).
+\end{lemma}
+\begin{proof}
+At Boolean vectors the largest ratio of \((j-a)_+\) to \(\binom jr\)
+is reached at \(v_r\), as comparison of consecutive terms shows
+(with a possible tie). Multiaffine interpolation of the symmetric
+polynomial bounds the convex positive part throughout the cube.
+Expand each product into increments on distinct bases. On sources paying
+this charge its modulus \(z\) leaves at least \(m-r\) further bases, so
+\(z\le\nu/J_{m-r}\). Among multiples of \(z\) up to \(\nu\) the
+quotient must be coprime to \(P\). Inclusion--exclusion gives an upper
+count \(\nu\rho/z+2^{h-1}\) by the one-sided floor errors in the prefix.
+The direct count is \(\nu/z\). Summing the reciprocal products gives at
+most \((H_{\rm ext}/u)^r/r!\), proving \eqref{eq:moment}.
+\end{proof}
+
+For lower bounds \(B_j\le\rho J_j\) a universal choice is
+\[
+ D_{h,j}=\prod_{i=1}^jp_i\prod_{i=j+1}^{j+h}(1-1/p_i),
+\]
+where \(p_i\) is the \(i\)-th prime. Exchanging a smaller internal prime
+and a larger external prime decreases the product when the smaller is
+placed outside, since \(p^2/(p-1)\) increases for \(p\ge2\).
+Each factor increases with its prime. For \(h\le3\) enumerate the
+distinct-base tuples of powers from \(\{2,3,4,5,7\}\) exactly, using
+their \(\rho,J_j\) and \(H-l\sum 1/q_p\). All remaining cases with
+\(h\le3\) have \(q_*\ge8\). For \(h\le6,\ l\ge1/8\) further split the
+remaining cases by intersection with \(\{2,3,5,7\}\). Complete the
+known bases with the smallest possible large primes to get sorted lower
+bounds \(d_1,\ldots,d_h\) and \(\rho_{\min}\). Improve \(B_j\) by taking
+the larger of \(D_{h,j}\) and \(\rho_{\min}\) times the product of the
+\(j\) smallest primes excluding the known internal ones. Sifting by
+only the first \(i\) internal bases gives the upper factor
+\[
+ \prod_{b=i+1}^h(1-1/d_b)^{-1}
+ +\frac{\ind_{\{i>0\}}2^{i-1}}{B_{m-r}}\quad(0\le i\le h).
+\]
+Take the smallest available upper factor. Outside these refinements use
+\(H\), the generic \(D_{h,j}\) and the direct or full sieve.
+
+\paragraph{Target charge.}
+At \(x\) order its positive prime components by increasing full power.
+Let \(\Delta_p(x)\) be the increase of the prefix positive part over
+threshold one upon inserting \(p\). These capacities sum to \((S(x)-1)_+\).
+An ordinary \(C\) charges its largest label \(p\). For fixed \(x,p\),
+give all earlier positive bases independent exponential clocks of rates
+\(b_j(x)\), in one common ordering. On \(A_C\) ask that the first \(h-1\)
+clocks be the members of \(C\setminus\{p\}\). Events for different \(C\)
+are disjoint. Simultaneous successful prefixes would be nested. Strict
+containment contradicts minimality above \(W\), and equal prime sets
+at \(x\) have identical labels.
+
+Let \(Y\) be the sum of the weights of earlier outside bases. At a stage
+with \(i\) members remaining the chance of choosing a member is at least
+\(il/(il+Y)\). Thus the event probability and target increment satisfy
+\[
+ \Prob(E_C)\ge\phi_l(Y)=\prod_{i=1}^{h-1}(1+Y/(il))^{-1},
+ \qquad \Delta_p(x)\ge\min(l,s_0-1+Y).
+\]
+On \(I\), inclusion--exclusion gives \(|A_C|\ge T\rho-2^h\) and at
+most \(T\rho/z+2^h\) joint occurrences of any exterior increment \(z\).
+Only \(z\le q_*\le T/J_{m_0-1}\) can enter \(Y\). Consequently
+\begin{equation}\label{eq:target}
+ \frac{|A_C|}{T\rho}\ge y
+ =1-\frac{2^h}{\max(B_{m_0},q_*^{\rm low} B_{m_0-1})},\qquad
+ \E(Y\mid A_C)\le\mu=\frac{H_{\rm ext}(1+2^h/B_{m_0-1})}{y}.
+\end{equation}
+Here \(q_*^{\rm low}\) is the exact maximum, \(8\) or \(1\) according
+to the case. Every finite row checks \(y>0\). Since \(\phi_l\) is
+decreasing and log-convex, the expected payment summed over \(I\), in
+units of \(T\rho\), is at least \(y\min(l,g)\phi_l(\mu)\), \(g=s_0-1\).
+
+If \(g<l\), put \(X_j=2^j\mu\), \(1\le j\le4\). The rows check
+\(X_j\ge l-g\). For \(Y\le X_j\) the payment is at least
+\(d_j=\min(g,l\phi_l(X_j))\). On \([0,l-g]\) the derivative of
+\((g+Y)\phi_l(Y)\) has the sign of \(1-\sum_i(g+Y)/(il+Y)\), which
+is decreasing. Beyond saturation the minimum is at the right endpoint.
+Markov's inequality thus gives the second lower bound
+\[
+ y\sum_{j=1}^4(d_j-d_{j+1})(1-2^{-j}),\qquad d_5=0 .
+\]
+Divide \eqref{eq:moment} by the better of the two payment bounds.
+Since \(T\ge\nu\), this price times the actual expected target payment
+covers \(M_C\). At a given \(x,p\) take a maximum over compatible ordinary
+prices, using the disjoint events.
+
+Use also the following affine lower bound whenever the existing price exceeds $2/5$ and $g<l$. Put $f(y)=l\phi_l(y)$ and $A=\min(g,f(l-g))$. The endpoint argument above gives payment at least $A$ before saturation. After saturation $f$ is convex. For $z/\mu\in\{1,3/2,2,3,4,6,8\}$ put $m=-f'(z)$ and $b=f(z)+mz$. The affine function $\min(1,A/b)(b-my)$ minorizes the payment at every $y\ge0$. Its value at $\mu$ lower bounds the conditional expectation. Use the best resulting bound.\par
+\paragraph{Finite ordinary mesh.}
+For $\theta\ge1/64$, partition by $h$ and by strips $(l,u]$
+within the dyadic and reserve-allowance layers, including the endpoint
+$1/64$ in the first strip. Set $s_-=\max(W,hl)$ and
+$s_+=\min(W+u,h-1+u)$. A rectangle with normalized endpoints
+$0\le f_0<f_1\le1$ uses $s_i=s_-+f_i(s_+-s_-)$ for $i=0,1$.
+This also encloses a singleton when $s_-=s_+$. Within each strip the
+normalized intervals cover $[0,1]$. The 435 rectangles expand to
+1,663 rows after the prime-label cases are distinguished. Each row
+specifies a moment order and an upper price. A payment bucket $(b_0,b_1]$
+can be used only if $l<b_1$ (allow equality at the included lower
+endpoint) and $\min(1,s_1-(h-1)l)>b_0$.
+
+\section{The entire ordinary tail}
+Suppose \(0<\theta<1/64\). Split the largest ordinary weight \(w\) into
+\(17\) slabs \([a_0,a_1]\), using endpoints zero and
+\(6/25+(1-6/25)i/16,\ 0\le i\le16\). Set
+\[
+ D=c-W-\max(6/25,a_1),\quad
+ K_0=W-\max(0,a_0-1/64),\quad \epsilon=10^{-4},\quad
+ H'=H(1+\epsilon)/(1-\epsilon).
+\]
+Use the actual cap \(\theta\). The exterior sum must exceed \(D\).
+Here \(m_0-1=\lfloor D/\theta\rfloor\ge h+8\), using
+\(h\le1+W/\theta\) and \(c-3-2\eta\ge10/64\).
+Since \(p_i\ge i+1\), \(\rho^{-1}\le h+1\) and \(J_j\ge(j+1)!\).
+The two relative counting errors in \eqref{eq:target} are bounded
+by \((h+1)2^h/(h+9)!\le12/11!<\epsilon\).
+We can use \(1-\epsilon\) for the event density and \(H'\) for the
+conditional mean.
+
+For \(z\ge2\), \(y_+\le z^y\) for real \(y\), and
+\(z^b\le1+(z-1)b\) on \(0\le b\le1\). Drop the source coprimality
+condition, expand over distinct outside bases, and count multiples by
+\(\nu/q\) for each product modulus \(q\). The sum of normalized
+reciprocal weights is at most \(H/\theta\), whence
+\begin{equation}\label{eq:chernoff}
+ \sigma_C\le\frac{\theta}{\rho}
+ \left[\exp((z-1)H)z^{-D}\right]^{1/\theta}.
+\end{equation}
+In the inverse Jensen payment, with \(j=h-1\) and
+\(v=\lceil H'/\theta\rceil\), the product is at most \(\binom{j+v}{j}\).
+Since the first member has weight \(w\), \(j\theta\le K_0\). Also
+\(v\ge j/2\). For any \(0<\alpha<1\),
+\[
+ \binom{j+v}{j}\alpha^j(1-\alpha)^v\le(1+j)^{-1/2}.
+\]
+Indeed the maximum in \(\alpha\) is at \(j/(j+v)\). With
+\(q=\min(j,v)\) fixed, increasing the other count \(b\ge q\) multiplies
+this maximum by \((1+1/b)^b/(1+1/(b+q))^{b+q}\le1\).
+The central value \(\binom{2q}{q}/4^q\le1/\sqrt{2q+1}\) follows by
+squaring and induction, and \(2q+1\ge h\). Similarly \(p_i\ge2i-1\)
+for \(i\ge2\) gives
+\[
+ \rho^{-1}\le2(2h-1)\binom{2h-2}{h-1}/4^{h-1}<3\sqrt h .
+\]
+Here the payment gap is at least \(\theta\), since \(\eta>1/64\).
+Combining these estimates bounds the price on the entire slab by
+\begin{equation}\label{eq:tail}
+ \frac{3R^{64}}{L}\cdot\frac{1}{(1-\epsilon)(1-\alpha)},\qquad
+ R\ge \frac{\exp((z-1)H)z^{-D}}{\alpha^{K_0}(1-\alpha)^{H'}},
+ \qquad R<1 .
+\end{equation}
+Here $L=3$ if $z\ge31/10$ and $L=1$ otherwise. The maximum of $y z^{-y}$ on $y\ge0$ is $1/(e\log z)$. With $u=21/41$, $e\log(31/10)>(8/3)2(u+u^3/3+u^5/5)>3$ by the exponential and logarithm series. This reduces the right side of the source estimate by $L$. The payment-weight partition consists of zero, the three reserve allowances, one, and every multiple of $1/40$ above the first allowance.
+The certificate rounds \(D\) down and the two unit-base exponents up
+to multiples of \(1/1024\). For \(x=(z-1)H<25\), the Taylor sum through
+degree \(24\) plus \(x^{25}/(25!(1-x/26))\) bounds \(e^x\).
+Clearing the exponent denominators reduces \eqref{eq:tail} to an
+integer-power comparison. All \(17\) rows pass, with maximum price
+\(741634086/10^9\). The ordinary ordering is shared with the finite
+mesh, so these two prices are combined by a maximum.
+
+\section{The anchor and its companions}
+For a target payment weight in a bucket \((t,v]\) above \(6/25\), let
+\(\tau\) be the largest layer endpoint \(3/25,9/50,71/200\) for which
+the corresponding reserve bound \(6/25,29/50,3/4\) is at most \(t\).
+An anchor of weight \(\beta\) can have been triggered only at an original
+ordinary terminal weight at most \(\tau\). Its second reserved power has
+weight at most \(w<\beta\le v\). Let \(\theta'\) be the last companion
+weight, \(d=\min(\theta',\tau)\), \(k\ge1\) the number of companions,
+and \(s\) the anchored total. Write
+\[
+ g=s-1,\qquad D=c-v-W,\qquad E=W-t .
+\]
+If \(\theta'\le\tau\), the overshoot \(f=(s-W)/d\) lies in \((0,1]\).
+In a rectangle with overshoot range \(f_0\le f\le f_1\), capping the reserve loses at most
+\(v-d\), all unselected nonreserved values are at most \(d\), and hence
+\[
+ a_{\rm actual}\ge D/d+1-f_1,\quad
+ g\ge\eta+df_0,\quad k\le E/d+f_1 .
+\]
+If \(\theta'>\tau\), all companions exceed \(\tau\). The original
+ordinary prefix before its last member contained all nonanchor weights
+exceeding \(\tau\), of total at most \(W\). Every remaining weight
+at most \(\tau\) is outside the new set. Thus \(S\le v+W+U_d\),
+where \(U_d\) is the exterior sum capped at \(d=\tau\). The transition
+cell has \(a_{\rm actual}\ge D/\tau,\ k\le1+\lfloor E/\tau\rfloor\)
+and \(g\ge\eta\). It is unnecessary if \(v\le\tau\).
+In both cases \(m_0=\lfloor D/d\rfloor+1\) outside bases are needed.
+Every companion label and necessary outside increment is at most
+\(T/J_{m_0-1}\) by \eqref{eq:reserve}.
+
+Set \(o=\lfloor(D-E)/\tau\rfloor-2\). Since \(h=k+1\le2+E/d\),
+we have \(m_0-1\ge h+o\). The elementary factorial and Euler bounds
+above give both relative target errors at most
+\(\epsilon_b=\max(10^{-4},12/(o+3)!)\). Indeed
+\(2^h(h+1)/(h+o+1)!\) decreases from its value at \(h=2\) for
+\(o\ge4\), checked in every bucket. The target density is at least
+\(1-\epsilon_b\). The mean of eligible exterior weight is at most
+\(\mu=H(1+\epsilon_b)/(1-\epsilon_b)\). The payment at the anchor
+is at least \(\min(t,g+Y)\) if \(Y\) is the total (or capped total)
+of eligible earlier outside components.
+
+\subsection{Shared sampling within a band}
+Partition \(d\) into bands \([b,b/r_0]\) with \(r_0=9/10\), starting
+at upper endpoint \(\tau\). In one band and at one target anchor, select
+each earlier base independently with probability
+\(\alpha\min(b_j(x)/b,1)\), with the same sample for all assignments in
+that band. Require that among earlier bases of full power at most
+\(T/J_{m_0-1}\) the selected ones be exactly the companions. These
+events are disjoint. Their eligible sets are nested as the cutoff grows,
+so simultaneous events would have nested companion sets, contrary to
+minimality unless they were equal, with equal exact labels.
+For \(Y\) the eligible exterior sum capped per base at \(d\), the event
+has probability at least
+\(\alpha^k(1-\alpha)^{Y/b}\). All companions exceed or equal \(b\).
+For each other base use \(\log(1-\alpha y)\ge y\log(1-\alpha)\) for
+\(0\le y\le1\), and \(\min(b_j/b,1)\le\min(b_j,d)/b\).
+
+Use a scale interval $[l,u]$ and an overshoot interval $[f_0,f_1]$ whose endpoints lie on the $32$-by-$8$ reference grid. With
+\(a=D/u+1-f_1\) (or \(a=D/u\) in the transition), put
+\(m=\lfloor a\rfloor+1,\ r=\lfloor(D-H)/u\rfloor+2,
+v_r=\lfloor ra/(r-1)\rfloor\). The rows check \(2\le r\le m,\ v_r>a\).
+Lemma~\ref{lem:moment} gives
+\begin{equation}\label{eq:ancmom}
+ \sigma_C\le l(H/l)^r(v_r-a)\frac{(v_r-r)!}{v_r!}
+       \left(1+\frac{(k+2)2^k}{(m-r+1)!}\right).
+\end{equation}
+Here \(d^{1-r}\le l^{1-r}\), \(\rho^{-1}\le k+2\), and the remaining
+\(m-r\) exterior bases give \(J_{m-r}\ge(m-r+1)!\).
+A lower bound \(g_k\) for the gap is
+\(\max(\eta+lf_0,t+kl-1)\). Omit \(lf_0\) in the transition cell.
+
+The inverse unit payment, apart from the factors
+\(\alpha^{-k}/(1-\epsilon_b)\), is at most
+\((1-\alpha)^{-\mu/b}/\min(t,g_k)\) by Jensen. To tighten it let
+\(K=\mu+nb,\ n\in\{2,3,4,6,8,10,12\}\). For a nonnegative random
+variable of mean at most \(\mu\),
+\(\E(1-Y/K)_+\ge1-\mu/K\). It therefore suffices to bound
+\[
+ \frac{\sup_{0\le y<K}(1-y/K)(1-\alpha)^{-y/b}/
+                         \min(t,g_k+y)}{1-\mu/K}.
+\]
+Below saturation, log-convexity bounds the ratio by the larger of
+\(1/g_k\) and \((1-\alpha)^{-t/b}/t\). Above saturation, subdivide in
+steps of \(b/8\), using the left endpoint in \(1-y/K\) and the right
+in the exponential. Linear interpolation between adjacent integer powers
+bounds the exponential above. The verifier takes the best of these prices
+and the Jensen price. The allowed maximum \(k\) is
+\(\lfloor E/l+f_1\rfloor\) or \(1+\lfloor E/l\rfloor\).
+For \(k\) below that maximum, \(t+kl-1\le\eta\).
+Thus among counts assigned to this sampling scheme the maximum and its
+predecessor suffice, since the remaining factors increase with \(k\).
+
+\subsection{One shared ordering for a fixed companion count}
+Each bucket certificate assigns the first few positive companion counts
+to separate orderings over all its finite bands. For a chosen \(k\), put
+\[
+ d_*=\begin{cases}\tau,&k\le5,\\
+ \min(\tau,E/(k-1)),&k>5,\end{cases}
+ \qquad R_k=(\lfloor D/d_*\rfloor+1)! .
+\]
+Here \(d\le d_*\) since \((k-1)d\le E\), so \(R_k\le J_{m_0-1}\).
+Use the common reserve product \(R_k\) to define the cutoff
+\(W_C=\lfloor M/(P R_k)\rfloor\). Every companion is eligible.
+At a fixed target and anchor use one ordering of independent exponential
+clocks with actual weights as rates, restricted to earlier full powers
+at most \(W_C\). The first \(k\) must be exactly the companions.
+As the cutoff increases, every replacement among the \(k\) smallest
+clocks exchanges an old full power for a larger newly eligible one.
+Hence their product strictly increases when the winning set changes.
+But \(W_C\) is nonincreasing in the product of the companion labels.
+Two different successful sets are impossible, including for equal cutoffs.
+
+The target errors are now bounded by
+\(\epsilon_k=2^{k+1}(k+2)/R_k<1\). For the uncapped eligible exterior
+weight \(Y\), use \(\mu_k=H(1+\epsilon_k)/(1-\epsilon_k)\).
+The event probability is at least \(1/P_k(Y)\), where
+\(P_k(y)=\prod_{i=1}^k(1+y/(il))\).
+Apart from \(1/(1-\epsilon_k)\), the Jensen inverse payment is
+\(P_k(\mu_k)/\min(t,g_k)\). Also use \(K/\mu_k\in
+\{5/4,3/2,2,5/2,3,4\}\). Before saturation the ratio
+\(P_k(y)/(g_k+y)\) is bounded by its endpoint values, because
+\((g_k+y)P_k'(y)-P_k(y)\) is increasing. After saturation write
+\(P_k(y)=\sum_i d_i y^i\). A bound for the numerator in the
+positive-part estimate is
+\[
+ \sup_{0\le y<K}(1-y/K)P_k(y)
+ \le\sum_{i=0}^k d_i K^i\,\frac{i^i}{(i+1)^{i+1}},
+\]
+with the zero-index factor one. For \(k=1,\ K>l\) the exact maximum is
+\((K+l)^2/(4Kl)\). Divide the after-saturation bound by \(t\),
+combine with \(1/g_k,P_k(t)/t\) when \(g_k<t\), and divide by
+\(1-\mu_k/K\). Use the best valid price with \eqref{eq:ancmom}.
+For each fixed \(k\) take the maximum over finite cells, then sum over
+these \(k\). For the remaining counts take a maximum in each shared
+sampling band and sum over bands.
+
+\subsection{All smaller anchor scales}
+Use shared sampling in the tail. Apply \eqref{eq:chernoff} with \(z=3\),
+cap \(d\) and threshold \(D\). Since \(k\le1+E/d\), the prefactor
+\(d/\rho\le E+3d\le1\) from the verified tail edge down. The anchor
+has gap at least \(\eta\). Since \(d/b\le1/r_0\), the price per band is
+at most
+\[
+ \frac{\mathcal R^{1/d}}{\eta(1-\epsilon_b)\alpha},\qquad
+ \mathcal R\ge e^{2H}3^{-D}\alpha^{-E}(1-\alpha)^{-\mu/r_0}.
+\]
+The certificate rounds \(D\) down and \(E,\mu/r_0\) up to multiples of
+\(1/200\). For \(y=2H\) the exponential is bounded by its Taylor sum
+through degree \(20\) plus \(y^{21}/(21!(1-y/22))\). Raising to power
+\(200\) verifies the rational bound and \(\mathcal R<1\).
+With initial inverse scale rounded down to \(n_0\), successive inverse
+scales increase by at least \(b_0=\lfloor n_0(r_0^{-1}-1)\rfloor>0\).
+The entire tail is bounded by
+\(\mathcal R^{n_0}/[\eta(1-\epsilon_b)\alpha(1-\mathcal R^{b_0})]\).
+Across the 32 anchor buckets, 6,179 rectangles cover the reference
+grids of 1,073 finite bands. Each bucket also has one transition
+(overflow) cell and one geometric contraction for its infinite tail.
+
+\section{Combining the payments}
+The ordinary and anchor choices may both charge the same \(x,p\). For
+the bucket containing its positive weight put
+\[
+ B_{\rm total}=\max(B_{\rm ord},B_{\rm fine}(b_0))+B_{\rm anc}.
+\]
+Here \(B_{\rm fine}(b_0)\) is the maximum of the fine-scale bounds over slabs with \(a_1>b_0\): the paying weight is at most \(w\le a_1\) and exceeds \(b_0\). The first bucket cannot trigger the anchor. Table~\ref{tab:budget} gives the combined bounds for all 33 buckets.
+\begin{table}[htbp]\centering
+\caption{Combined charge in billionths by payment-weight interval.}\label{tab:budget}
+\small
+\begin{tabular}{cr@{\qquad}cr@{\qquad}cr}
+\hline
+Interval & Charge & Interval & Charge & Interval & Charge\\ \hline
+$(0,6/25]$ & 927,707,030 & $(19/40,1/2]$ & 958,528,315 & $(29/40,3/4]$ & 820,508,498 \\
+$(6/25,1/4]$ & 935,178,921 & $(1/2,21/40]$ & 949,950,257 & $(3/4,31/40]$ & 944,954,175 \\
+$(1/4,11/40]$ & 972,163,114 & $(21/40,11/20]$ & 946,100,781 & $(31/40,4/5]$ & 974,156,257 \\
+$(11/40,3/10]$ & 967,071,421 & $(11/20,23/40]$ & 937,906,887 & $(4/5,33/40]$ & 972,915,254 \\
+$(3/10,13/40]$ & 979,331,043 & $(23/40,29/50]$ & 852,023,054 & $(33/40,17/20]$ & 947,107,131 \\
+$(13/40,7/20]$ & 993,824,431 & $(29/50,3/5]$ & 915,685,928 & $(17/20,7/8]$ & 915,766,486 \\
+$(7/20,3/8]$ & 958,154,650 & $(3/5,5/8]$ & 910,327,133 & $(7/8,9/10]$ & 887,582,293 \\
+$(3/8,2/5]$ & 936,906,490 & $(5/8,13/20]$ & 898,750,259 & $(9/10,37/40]$ & 996,562,407 \\
+$(2/5,17/40]$ & 949,756,315 & $(13/20,27/40]$ & 910,943,991 & $(37/40,19/20]$ & 997,553,330 \\
+$(17/40,9/20]$ & 933,708,281 & $(27/40,7/10]$ & 903,685,009 & $(19/20,39/40]$ & 967,789,469 \\
+$(9/20,19/40]$ & 950,420,964 & $(7/10,29/40]$ & 904,836,671 & $(39/40,1]$ & 975,813,550 \\
+\hline
+\end{tabular}
+\end{table}
+The largest numerator is $997{,}553{,}330$ in $(37/40,19/20]$,
+leaving $2{,}446{,}670/10^9$ of its capacity unused.
+Every source is assigned once. For each assignment its target payment
+times the certified price covers the source excess. At fixed \(x,p\),
+disjoint events in each shared scheme bound the sum of all such payments
+by the applicable combined price times \(\Delta_p(x)\). Summing over all
+\(x,p\) proves \eqref{eq:hinge} when \(H_0<H\). Lemma~\ref{lem:mass}
+handles the other case.
+
+\section{From fractional weights to distinct interval positions}
+\begin{proof}[Proof of Theorem~\ref{th:cover}]
+An interval containing zero is covered by choosing zero, and an entirely
+negative interval may be reflected. Assume \(I\) positive. Put \(N=9n\)
+and \(G=\lfloor cn\rfloor+\pi(N)\). In \([1,9n]\), the distinct nonprimes
+\(\{1,9\}\cup\{2j:2\le j\le\lfloor9n/2\rfloor\}\) give
+\begin{equation}\label{eq:prime}
+ \pi(9n)\le\lceil9n/2\rceil-1\le(9n-1)/2,\qquad
+ G\le357n/40-1/2<9n .
+\end{equation}
+This argument applies to every \(n\ge1\).
+The full interval supplies at least \(\sum_{k\le M}v_p(k)\) units of each
+prime valuation, by counting multiples of each \(p^e\). Thus all of \(I\)
+suffices when \(M\le G\).
+
+Let \(F\) be the elements of \(A\) with all prime divisors at most \(N\),
+and put \(r=n-|F|\). For each \(p\le N\) let
+\(d_p=\sum_{a\in F}v_p(a)\). Minimize \(\sum_{x\in I}y_x\) subject to
+\(0\le y_x\le1\) and \(\sum_xv_p(x)y_x\ge d_p\). The full interval
+makes this feasible. With dual variables \(z_p\ge0\), box constraints
+give the dual objective
+\[
+ \sum_{a\in F}V(a)-\sum_{x\in I}(V(x)-1)_+,\qquad
+ V(x)=\sum_{p\le N} z_pv_p(x).
+\]
+For \(z_p>1\) its slope in that coordinate is
+\(d_p-\sum_{x\in I}v_p(x)\le0\). Lowering to one cannot decrease the
+objective. Write \(V=S+E_0\) with
+\(S=\sum_p\min(1,z_pv_p)\). Its successive increments on \(p^e\)
+have total at most one. \(E_0\) is also a nonnegative sum of prime-power
+increments, and \(E_0(x)>0\) implies \(S(x)\ge1\). Only finitely many
+powers need be evaluated on the two intervals. It follows that
+\[
+ (V-1)_+=(S-1)_++E_0,\qquad (V-c)_+\le(S-c)_++E_0 .
+\]
+Counts of multiples give \(\sum_I E_0\ge\sum_{k\le M}E_0(k)\).
+Thus \eqref{eq:hinge} also holds for \(V\). Since
+\(\sum_{a\in F}V(a)\le c|F|+\sum_{k\le M}(V(k)-c)_+\), strong duality
+gives a fractional optimum at most \(c|F|\). An optimal extreme point
+has at most \(\pi(N)\) strictly fractional coordinates. Otherwise the
+prime rows restricted to them have a nonzero null vector permitting a
+two-sided perturbation. Rounding up costs at most
+\(\lfloor c(n-r)\rfloor+\pi(N)\) positions.
+
+For each remaining \(a\) choose a full prime power \(q_a\mid a\) of base
+\(p>N\). Within each chosen base process the powers in decreasing order.
+At the \(j\)-th power at least \(j\) distinct original integers were
+multiples of that power, hence \(I\) contains at least \(j\) multiples.
+Choose one distinct from earlier choices for that base. Reuse across
+different large primes or with the smooth cover is allowed, because
+those valuation demands use different prime rows. For each nonunit
+cofactor \(a/q_a<M/N\), choose a previously unused multiple in \(I\).
+There are at least \(N\) multiples. Before the last choice at most
+\(\lfloor c(n-r)\rfloor+\pi(N)+2r-1\le G-1<N\) positions have been used,
+since \(c\ge2\). The selected valuations meet all demands, using at
+most \(G\) distinct positions. Finally \(\pi(9n)=o(n)\).
+\end{proof}
+
+\section{Why the hinge threshold is at least two}
+\begin{proof}[Lower bound in Theorem~\ref{th:hinge}]
+For arbitrarily large \(d\), choose \(d\) distinct primes in a narrow
+relative interval such that \(M=p_{d-1}p_d\), in increasing order,
+satisfies \(p_1p_2>M/2\) and \(p_1p_2p_3>M\). Such intervals exist by
+the elementary argument in the elementary details below. Give each prime unit weight at exponent one.
+In \([1,M]\) there is no triple hit and each of the \(\binom d2\)
+pair products occurs exactly once. Center a length-\(M\) target interval
+at \(u=\prod_i p_i\), using left boundary
+\(L=u-\lfloor(M+1)/2\rfloor\) and \(I=\{L+1,\ldots,L+M\}\).
+The only point hit by two or more primes is \(u\), since any other
+common multiple differs from \(u\) by at least \(p_1p_2>M/2\).
+For \(1\le c<2\) the two sides of \eqref{eq:hinge} are
+\(\binom d2(2-c)\) and \(d-1\). The left side exceeds the right exactly
+when \(c<2-2/d\). Letting \(d\) grow and using monotonicity in \(c\)
+proves \(c_{\inf}\ge2\). The universal upper bound already proved gives
+\(c_{\inf}\le177/40\). This lower-bound argument concerns the weighted
+inequality. The coefficient-two product-cover conjecture remains open.
+\end{proof}
+
+
+\section*{Elementary details for the covering and prime-density steps}
+For a demand vector $b$, nonnegative column matrix $A$, unit cube $C$ and
+budget $B$, the attainable demand floors and budget ceilings form
+$K=\{(Ay-u,{\bf1}\cdot y+v):y\in C,\ u\ge0,\ v\ge0\}$.
+This set is closed by compactness of the cube and is convex.
+If $(b,B)$ lies outside, take its closest point in $K$ (restrict to a large
+closed ball). Differentiating squared distance along segments gives a
+strict separator $(z,-t)$ with $z\ge0,t\ge0$ by the unbounded directions.
+Total supply $A{\bf1}\ge b$ excludes $t=0$. Scaling to $t=1$ and maximizing
+each cube coordinate independently gives
+$z\cdot b-B>\sum_x(z\cdot A_x-1)_+$. The established price inequality
+excludes this. A minimum-cost feasible cube point exists by compactness.
+Among minimizers take one with the fewest fractional coordinates. If their
+columns are dependent, move a small distance in either sign along that
+dependence. Optimality forces zero cost slope; continue to the first
+endpoint, contradicting minimality. This proves the required rounding claim.
+
+For completeness $\prod_{p\le x}(1-1/p)^{-1}\ge\sum_{j\le x}1/j$ by
+unique factorization and geometric series. Thus the product diverges
+and $\sum_p1/p$ diverges since $-\log(1-1/p)\le2/p$.
+For a fixed primorial $P$, at most $\varphi(P)$ residues in every block
+of $P$ integers can contain primes exceeding $P$. Hence
+$\limsup_{x\to\infty}\pi(x)/x\le\varphi(P)/P$; letting $P$ grow proves
+the density assertion. For the lower construction use the geometric
+intervals $[(5/4)^j,(5/4)^{j+1})$. If their numbers of primes were
+bounded, the reciprocal prime sum would converge by geometric comparison.
+One can therefore take arbitrarily many primes in one such interval
+arbitrarily far out. Since $(5/4)^2<2$, these primes obey both product
+conditions used above for all sufficiently large left endpoints.
+\section{Lean 4 formalization and verification}
+In the accompanying Lean project, \texttt{CoveringStatement} quantifies
+over a natural number $M$, an integer shift and a finite subset of
+$[2,M]$. Its witness is a finite subset of the signed interval, with
+both the cardinality bound and divisibility in $\mathbb Z$. In particular,
+the final declaration has no certificate or low-mass hypothesis:
+\begin{verbatim}
+Erdos708W1.erdos708_world1_unconditional :
+  Erdos708W1.CoveringStatement
+\end{verbatim}
+The geometry lemmas place each source in a checked row; the soundness
+lemmas turn the row's arithmetic into a bound on its actual charge.
+The replay covers $1663+6179+32+17=7891$ cells (ordinary rows, anchor
+rectangles, anchor overflows and ordinary tail slabs). Another 32
+contractions bound the infinite anchor tails. The budget check adds the
+applicable bounds, and the covering proof converts the resulting hinge
+inequality into a set of distinct positions.
+
+The Lean 4.19.0 project contains 555 Lean source files. The recorded
+build completed with zero errors and zero warnings. The project sources
+contain no \texttt{sorry} or \texttt{native\_decide}. With Git and elan
+installed, run the following from the repository root:
+\begin{verbatim}
+cd lean-world1
+lake exe cache get
+lake build
+\end{verbatim}
+From that directory run \texttt{lake env lean --stdin} and supply the
+following two lines followed by end-of-file:
+\begin{verbatim}
+import Erdos708W1
+#print axioms Erdos708W1.erdos708_world1_unconditional
+\end{verbatim}
+The reported dependencies are \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The proof checks the stored witnesses by kernel
+reduction. Reproduction does not require running the search program.
+
+\section*{Acknowledgment}
+OpenAI Codex assisted with manuscript preparation.
+\begin{thebibliography}{9}
+\bibitem{ES} P. Erd\H{o}s and J. Sur\'anyi, Megjegyz\'esek egy
+versenyfeladathoz [Remarks on a competition problem] (1959).
+\url{https://users.renyi.hu/~p_erdos/1959-07.pdf}.
+\bibitem{Erdos} P. Erd\H{o}s, Some of my forgotten problems in number
+theory, \emph{Hardy--Ramanujan J.} \textbf{15} (1992), 34--50,
+especially p.~35. \url{https://hrj.episciences.org/125}.
+\bibitem{problem} Erd\H{o}s Problems, Problem 708.
+\url{https://www.erdosproblems.com/708}.
+\bibitem{Tripodo} J. Tripodo, A coefficient-six bound for the
+Erd\H{o}s--Sur\'anyi interval product problem, Hexagon preprint
+2611.01306v1 (2026). \url{https://hexagonmath.org/2611.01306v1}.
+\bibitem{Bergstrom} C. Bergstr\"om, Whole-cofactor peeling, extreme-point
+LP rank rounding, and shifted-interval hinge duality for Erd\H{o}s
+Problem 708 (2026). \url{https://doi.org/10.5281/zenodo.24342718}.
+\bibitem{chen} H. Chen, Explicit upper bounds for the Erd\H{o}s--Sur\'anyi
+function $g(n)$ (2026). \url{https://doi.org/10.5281/zenodo.22267395}.
+\bibitem{huang} H. Huang, A coefficient of 4.45 for the Erd\H{o}s--Sur\'anyi
+interval product problem, December 3, 2026, CC BY 4.0.
+\url{https://hexagonmath.org/2612.00319v1}.
+\end{thebibliography}
+\end{document}
